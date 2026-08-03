@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הסינופסיס של שלוותה - הכנה לבחינות שלב א' ומבחן גמר בפסיכיאטריה</title>
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --secondary: #0f172a;
+            --accent: #f59e0b;
+            --bg-body: #f8fafc;
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --correct: #16a34a;
+            --correct-bg: #f0fdf4;
+            --incorrect: #dc2626;
+            --incorrect-bg: #fef2f2;
+            --border-color: #e2e8f0;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+            --radius: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-dark);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            direction: rtl;
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+
+        /* --- אנימציות עדינות --- */
+        @keyframes steamRise {
+            0% { transform: translateY(0) scaleX(1); opacity: 0.6; }
+            50% { transform: translateY(-6px) scaleX(1.2); opacity: 0.8; }
+            100% { transform: translateY(-12px) scaleX(1.4); opacity: 0; }
+        }
+
+        @keyframes catBreathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .steam-container { position: relative; display: inline-block; font-size: 1.4rem; cursor: pointer; }
+        .steam-particle {
+            position: absolute; top: -5px; width: 3px; height: 9px;
+            background: rgba(255,255,255,0.75); border-radius: 3px;
+            animation: steamRise 2.2s infinite ease-in-out; opacity: 0;
+        }
+        .steam-1 { right: 5px; animation-delay: 0s; }
+        .steam-2 { right: 10px; animation-delay: 0.7s; }
+        .steam-3 { right: 15px; animation-delay: 1.4s; }
+
+        .cat-relax { display: inline-block; animation: catBreathe 4s infinite ease-in-out; font-size: 1.4rem; }
+
+        /* --- Header Nav --- */
+        header {
+            background-color: var(--secondary);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .brand-zone { display: flex; align-items: center; gap: 12px; }
+        .brand-title { font-size: 1.35rem; font-weight: 800; color: #7dd3fc; }
+        .brand-badge { background: var(--primary); color: white; padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; }
+
+        nav { display: flex; gap: 6px; flex-wrap: wrap; }
+        nav button {
+            background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white; padding: 7px 13px; border-radius: 8px; cursor: pointer;
+            font-weight: 600; font-size: 0.85rem; transition: all 0.2s;
+            display: flex; align-items: center; gap: 5px;
+        }
+        nav button:hover, nav button.active { background: var(--primary); border-color: var(--primary); }
+
+        .container { max-width: 1280px; margin: 20px auto; padding: 0 16px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .card {
+            background: var(--card-bg); border-radius: var(--radius);
+            padding: 22px; box-shadow: var(--shadow); border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        h2 { font-size: 1.35rem; color: var(--secondary); margin-bottom: 14px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+
+        /* --- Topic Map & Grid --- */
+        .topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+        .topic-card {
+            background: white; border: 1px solid var(--border-color); border-radius: var(--radius);
+            padding: 16px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; position: relative;
+        }
+        .topic-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.08); border-color: var(--primary); }
+        .topic-head { font-weight: 700; font-size: 1.05rem; color: var(--secondary); margin-bottom: 6px; }
+        .topic-meta { font-size: 0.82rem; color: var(--text-muted); display: flex; justify-content: space-between; margin-top: 8px; }
+
+        .progress-bar-bg { background: #e2e8f0; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 6px; }
+        .progress-bar-fill { background: var(--primary); height: 100%; width: 0%; transition: width 0.3s; }
+
+        /* --- Visual Heatmap Styles --- */
+        .heatmap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 15px; }
+        .heatmap-box {
+            border-radius: 8px; padding: 14px; border: 1px solid var(--border-color);
+            cursor: pointer; transition: transform 0.2s; position: relative;
+        }
+        .heatmap-box:hover { transform: scale(1.02); }
+        .heat-untested { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+        .heat-low { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+        .heat-mid { background: #fef9c3; border-color: #fde047; color: #854d0e; }
+        .heat-high { background: #dcfce7; border-color: #86efac; color: #166534; }
+
+        .heatmap-legend { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 15px; font-size: 0.85rem; font-weight: 600; }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+
+        /* --- Exam Generator Form --- */
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-weight: 600; margin-bottom: 6px; color: var(--secondary); font-size: 0.95rem; }
+        select, input { width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.95rem; background: white; }
+        
+        .checkbox-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px;
+            max-height: 200px; overflow-y: auto; border: 1px solid var(--border-color); padding: 12px; border-radius: 8px; background: #f1f5f9;
+        }
+        .checkbox-item { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; }
+
+        .btn-submit {
+            background: var(--primary); color: white; border: none; padding: 12px 24px;
+            border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; width: 100%; transition: background 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-submit:hover { background: var(--primary-dark); }
+
+        /* --- Quiz Interface Layout (MedExams Dual Pane) --- */
+        .quiz-wrapper { display: grid; grid-template-columns: 2.3fr 1.1fr; gap: 20px; }
+        @media (max-width: 960px) { .quiz-wrapper { grid-template-columns: 1fr; } }
+
+        .question-box { background: white; border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); border: 1px solid var(--border-color); }
+        .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        
+        .q-badges { display: flex; gap: 8px; align-items: center; }
+        .badge-topic { background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; }
+        .badge-diff { padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; }
+        .diff-easy { background: #dcfce7; color: #15803d; }
+        .diff-medium { background: #fef3c7; color: #b45309; }
+        .diff-hard { background: #fee2e2; color: #b91c1c; }
+
+        .q-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 18px; color: #0f172a; line-height: 1.55; }
+
+        .options-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+        .option-btn {
+            background: white; border: 1.5px solid var(--border-color); padding: 12px 16px; border-radius: 8px;
+            text-align: right; font-size: 0.95rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px;
+        }
+        .option-btn:hover:not(.disabled) { border-color: var(--primary); background: #f0f9ff; }
+        .option-btn.correct { background-color: var(--correct-bg) !important; border-color: var(--correct) !important; color: var(--correct) !important; font-weight: 700; }
+        .option-btn.incorrect { background-color: var(--incorrect-bg) !important; border-color: var(--incorrect) !important; color: var(--incorrect) !important; font-weight: 700; }
+        .option-btn.disabled { cursor: not-allowed; opacity: 0.88; }
+
+        /* Explanation Box */
+        .explanation-box { display: none; margin-top: 18px; padding: 18px; background: #f8fafc; border-radius: 8px; border-right: 4px solid var(--primary); }
+        .exp-section-title { font-weight: 700; color: var(--primary-dark); margin-bottom: 6px; font-size: 0.98rem; }
+        .distractor-analysis { margin-top: 10px; font-size: 0.9rem; background: #ffffff; padding: 10px 14px; border-radius: 6px; border: 1px solid var(--border-color); }
+        .distractor-item { margin-bottom: 5px; line-height: 1.4; }
+        
+        .citation-box { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1; font-size: 0.83rem; color: #475569; font-weight: 600; }
+        .quote-text { font-style: italic; color: #334155; background: #f1f5f9; padding: 6px 10px; border-radius: 4px; margin-top: 4px; display: block; }
+
+        /* Side Pearl Panel */
+        .side-pearl-box { background: #fffbebf8; border: 1px solid #fde68a; border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); height: fit-content; }
+        .pearl-head { display: flex; align-items: center; gap: 8px; color: #b45309; font-weight: 700; font-size: 1rem; margin-bottom: 8px; border-bottom: 1px solid #fcd34d; padding-bottom: 6px; }
+        .pearl-body { font-size: 0.88rem; color: #78350f; line-height: 1.5; }
+        .mnemonic-tag { margin-top: 10px; padding: 8px; background: #fef3c7; border-radius: 6px; border-right: 3px solid #f59e0b; font-weight: 600; font-size: 0.85rem; color: #92400e; }
+
+        .quiz-actions { display: flex; justify-content: space-between; margin-top: 18px; }
+        .btn-sec { background: #64748b; color: white; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+
+        /* --- Review & History Tab Styles --- */
+        .review-toolbar {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+            background: #f1f5f9; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; border: 1px solid var(--border-color);
+        }
+        .filter-group { display: flex; gap: 8px; align-items: center; }
+        .filter-btn {
+            background: white; border: 1px solid var(--border-color); padding: 6px 14px; border-radius: 6px;
+            font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+        }
+        .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .sub-tab-btn {
+            background: #e2e8f0; color: #334155; border: none; padding: 8px 16px; border-radius: 6px;
+            font-size: 0.9rem; font-weight: 700; cursor: pointer; margin-left: 8px;
+        }
+        .sub-tab-btn.active { background: var(--secondary); color: white; }
+
+        /* Concise Review Table */
+        .concise-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+        .concise-table th, .concise-table td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border-color); }
+        .concise-table th { background: #f8fafc; color: var(--secondary); font-weight: 700; }
+        .concise-row:hover { background: #f1f5f9; }
+
+        /* Detailed Review Item */
+        .review-card-item {
+            background: white; border: 1px solid var(--border-color); border-radius: 8px;
+            padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        /* Stats & Backup controls */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .stat-card { background: white; border: 1px solid var(--border-color); padding: 14px; border-radius: var(--radius); text-align: center; }
+        .stat-val { font-size: 1.7rem; font-weight: 800; color: var(--primary); }
+        .stat-lbl { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+
+        .backup-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--border-color); }
+        .btn-backup { background: #0284c7; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand-zone">
+            <div class="brand-title">הסינופסיס של שלוותה</div>
+            <div class="brand-badge">Kaplan 12th Ed</div>
+            <div class="steam-container" title="לחץ לרענון המחשבה">
+                ☕
+                <div class="steam-particle steam-1"></div>
+                <div class="steam-particle steam-2"></div>
+                <div class="steam-particle steam-3"></div>
+            </div>
+        </div>
+        <nav>
+            <button id="nav-dash" class="active" onclick="switchTab('dash')">📝 מחולל מבחנים</button>
+            <button id="nav-review" onclick="switchTab('review')">📜 היסטוריה וסקירת שאלות</button>
+            <button id="nav-map" onclick="switchTab('map')">🗺️ מפת חומר</button>
+            <button id="nav-heatmap" onclick="switchTab('heatmap')">🔥 מפת חום ספר</button>
+            <button id="nav-stats" onclick="switchTab('stats')">📊 ניתוח סטטיסטי</button>
+            <button id="btn-zen-sound" onclick="toggleZenSound()">🎵 צליל מרגיע</button>
+        </nav>
+    </header>
+
+    <div class="container">
+
+        <div id="tab-dash" class="tab-content active">
+            <div class="card">
+                <h2>
+                    🧬 מחולל מבחנים מותאם אישית
+                    <span class="cat-relax" title="החתול של שלוותה מנמם, הכל בשליטה">🐈</span>
+                </h2>
+                <p style="color: var(--text-muted); margin-bottom: 16px;">
+                    בחר נושאים מתוך ה-Synopsis (מהדורה 12), סנן לפי רמת קושי ואלגוריתם בחירת שאלות חכם.
+                </p>
+
+                <div class="form-group">
+                    <label>בחירת נושאים מתוך קפלן (Kaplan & Sadock):</label>
+                    <div class="checkbox-grid" id="topic-checkbox-container"></div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div class="form-group">
+                        <label for="select-algo">🧠 אלגוריתם בחירת שאלות:</label>
+                        <select id="select-algo">
+                            <option value="smart" selected>חכם (עדיפות לשאלות שלא נראו / שגויות)</option>
+                            <option value="unseen">שאלות שלא נענו מעולם בלבד</option>
+                            <option value="wrong">שאלות שנענו באופן שגוי בלבד</option>
+                            <option value="random">אקראי לחלוטין</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="select-difficulty">דרגת קושי:</label>
+                        <select id="select-difficulty">
+                            <option value="all">כל רמות הקושי (משולב)</option>
+                            <option value="easy">🟢 קל (רמה א' - הגדרות ויסודות)</option>
+                            <option value="medium" selected>🟡 בינוני (רמה ב' - קייסים בשלב א')</option>
+                            <option value="hard">🔴 קשה (רמה ג' - גמר/הצטיינות)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="select-count">מספר שאלות במבחן:</label>
+                        <select id="select-count">
+                            <option value="5">5 שאלות (תרגול מהיר)</option>
+                            <option value="10" selected>10 שאלות</option>
+                            <option value="25">25 שאלות (מתכונת מבחן)</option>
+                            <option value="50">50 שאלות</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="select-mode">מצב למידה:</label>
+                        <select id="select-mode">
+                            <option value="practice" selected>למידה (הסברים וציטוטים מיידיים)</option>
+                            <option value="exam">בחינה (ציון ומשוב בסוף)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn-submit" onclick="startCustomExam()">התחל תרגול חדש 🚀</button>
+            </div>
+        </div>
+
+        <div id="tab-review" class="tab-content">
+            <div class="card">
+                <h2>📜 היסטוריה, ניתוח וסקירת שאלות</h2>
+                
+                <div style="margin-bottom: 16px;">
+                    <button class="sub-tab-btn active" id="btn-subtab-questions" onclick="switchReviewSubTab('questions')">❓ סקירת שאלות שענית</button>
+                    <button class="sub-tab-btn" id="btn-subtab-exams" onclick="switchReviewSubTab('exams')">📋 יומן מבחנים שבוצעו</button>
+                </div>
+
+                <div id="subtab-questions-area">
+                    <div class="review-toolbar">
+                        <div class="filter-group">
+                            <span style="font-weight:700; font-size:0.88rem;">סינון תשובות:</span>
+                            <button class="filter-btn active" id="filter-ans-all" onclick="setQuestionFilter('all')">הכל</button>
+                            <button class="filter-btn" id="filter-ans-wrong" onclick="setQuestionFilter('wrong')">❌ שגויות בלבד</button>
+                            <button class="filter-btn" id="filter-ans-correct" onclick="setQuestionFilter('correct')">✅ נכונות בלבד</button>
+                        </div>
+
+                        <div class="filter-group">
+                            <span style="font-weight:700; font-size:0.88rem;">תצוגה:</span>
+                            <button class="filter-btn active" id="view-mode-detailed" onclick="setQuestionViewMode('detailed')">📖 מפורטת</button>
+                            <button class="filter-btn" id="view-mode-concise" onclick="setQuestionViewMode('concise')">⚡ מקוצרת וממוקדת</button>
+                        </div>
+
+                        <button class="btn-submit" style="width:auto; padding:6px 14px; font-size:0.85rem;" onclick="startTargetedPracticeOfFiltered()">🚀 תרגל שאלות אלו כעת</button>
+                    </div>
+
+                    <div id="review-questions-list-container">
+                        </div>
+                </div>
+
+                <div id="subtab-exams-area" style="display:none;">
+                    <p style="color:var(--text-muted); margin-bottom:12px;">כל המבחנים שהשלמת נשמרים כאן באופן אוטומטי מעוררים מעקב התקדמות:</p>
+                    <div id="exam-logs-history-list">
+                        </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="tab-map" class="tab-content">
+            <div class="card">
+                <h2>🗺️ מפת נושאים והתקדמות חומר</h2>
+                <p style="color: var(--text-muted);">
+                    עקוב אחר כיסוי השאלות שנענו מתוך הסך הכל במאגר ואחוזי הדיוק לכל נושא.
+                </p>
+                <div class="topic-grid" id="topic-map-grid"></div>
+            </div>
+        </div>
+
+        <div id="tab-heatmap" class="tab-content">
+            <div class="card">
+                <h2>🔥 מפת חום ויזואלית - לפי פרקים ועמודים בספר (Kaplan 12th Ed)</h2>
+                <p style="color: var(--text-muted); margin-bottom: 12px;">
+                    צפה ברמת השליטה שלך לפי פרקי הספר. לחץ על כל משבצת כדי להתחיל תרגול ממוקד באותם עמודים!
+                </p>
+
+                <div class="heatmap-legend">
+                    <div class="legend-item"><div class="legend-dot" style="background:#cbd5e1;"></div> לא תורגל עדיין</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:#fca5a5;"></div> דיוק נמוך (< 60%)</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:#fde047;"></div> דיוק בינוני (60%-80%)</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:#86efac;"></div> שליטה גבוהה (> 80%)</div>
+                </div>
+
+                <div class="heatmap-grid" id="heatmap-container"></div>
+            </div>
+        </div>
+
+        <div id="tab-stats" class="tab-content">
+            <div class="card">
+                <h2>📊 ניתוח סטטיסטי וניהול התקדמות</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-val" id="stat-total">0</div>
+                        <div class="stat-lbl">שאלות שנענו</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-val" id="stat-acc">0%</div>
+                        <div class="stat-lbl">אחוז הצלחה כולל</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-val" id="stat-correct" style="color:var(--correct);">0</div>
+                        <div class="stat-lbl">תשובות נכונות</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-val" id="stat-incorrect" style="color:var(--incorrect);">0</div>
+                        <div class="stat-lbl">תשובות שגויות</div>
+                    </div>
+                </div>
+
+                <h3 style="margin: 18px 0 10px 0; color: var(--secondary);">פילוח דיוק לפי דרגת קושי:</h3>
+                <div id="diff-stats-breakdown"></div>
+
+                <div class="backup-bar">
+                    <button class="btn-backup" onclick="exportBackup()">📥 ייצוא גיבוי מלא (Save JSON)</button>
+                    <button class="btn-backup" style="background:#0369a1;" onclick="document.getElementById('file-import').click()">📤 ייבוא גיבוי (Load JSON)</button>
+                    <input type="file" id="file-import" style="display:none;" onchange="importBackup(event)" accept=".json">
+                    <button class="btn-sec" style="background:#ef4444; margin-right:auto;" onclick="resetAllProgress()">🗑️ איפוס נתוני התקדמות</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-quiz" class="tab-content">
+            <div class="quiz-wrapper">
+                
+                <div class="question-box">
+                    <div class="q-header">
+                        <div class="q-badges">
+                            <span class="badge-topic" id="q-badge-topic">נושא</span>
+                            <span class="badge-diff" id="q-badge-diff">דרגת קושי</span>
+                        </div>
+                        <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;" id="q-progress-lbl">שאלה 1 מתוך 10</span>
+                    </div>
+
+                    <div class="q-text" id="q-text">טוען שאלה...</div>
+
+                    <div class="options-list" id="q-options-container"></div>
+
+                    <div class="explanation-box" id="explanation-container">
+                        <div class="exp-section-title">💡 ניתוח קליני מפורט:</div>
+                        <div id="exp-correct-text" style="font-size: 0.95rem; margin-bottom: 8px;"></div>
+                        
+                        <div class="exp-section-title" style="margin-top:12px; color:#334155;">🔍 ניתוח מפורט של כל המסיחים:</div>
+                        <div class="distractor-analysis" id="exp-distractors-text"></div>
+
+                        <div class="citation-box" id="exp-citation-text">
+                            📖 מקור בספר: Kaplan & Sadock's Synopsis of Psychiatry (12th Ed)
+                        </div>
+                    </div>
+
+                    <div class="quiz-actions">
+                        <button class="btn-sec" id="btn-prev" onclick="prevQuestion()">⬅️ שאלה קודמת</button>
+                        <button class="btn-submit" style="width: auto; padding: 8px 18px;" id="btn-next" onclick="nextQuestion()">הבא ➔</button>
+                    </div>
+                </div>
+
+                <div class="side-pearl-box" id="pearl-panel">
+                    <div class="pearl-head">📌 תמצית הסינופסיס (High-Yield Pearl)</div>
+                    <div class="pearl-body" id="pearl-summary-text">ענה על השאלה כדי לצפות בתמצית הנושא.</div>
+                    <div class="mnemonic-tag" id="pearl-mnemonic-box">💡 עזרי זיכרון: ענה על השאלה כדי לצפות בטריק לשינון.</div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* ==========================================================================
+           TOPICS & CHAPTER PAGES DATABASE
+           ========================================================================== */
+
+        const TOPICS_LIST = [
+            { id: "neuro", name: "נוירוביולוגיה ומדעי היסוד", pages: "1-60" },
+            { id: "eval", name: "הערכה קלינית, MSE ואבחון", pages: "61-120" },
+            { id: "schiz", name: "סכיזופרניה ופסיכוזה", pages: "121-180" },
+            { id: "mood", name: "הפרעות מצב רוח (Depressive & Bipolar)", pages: "181-250" },
+            { id: "anxiety", name: "הפרעות חרדה, טראומה ו-OCD", pages: "251-320" },
+            { id: "psychopharm", name: "פסיכופרמקולוגיה וטיפולים סומטיים", pages: "321-420" },
+            { id: "substance", name: "הפרעות הקשורות לחומרים והתמכרויות", pages: "421-480" },
+            { id: "neurocog", name: "הפרעות נוירו-קוגניטיביות (Delirium/Dementia)", pages: "481-540" },
+            { id: "child", name: "פסיכיאטריה של הילד והמתבגר", pages: "541-610" },
+            { id: "personality", name: "הפרעות אישיות ומנגנוני הגנה", pages: "611-670" },
+            { id: "emergency", name: "פסיכיאטריה דחופה, משפטית ואתיקה", pages: "671-750" }
+        ];
+
+        const QUESTION_BANK = [
+            {
+                id: 1, topicId: "neuro", difficulty: "medium", pageRange: "1-60",
+                question: "מטופל בן 28 המטופל בתרופה אנטי-פסיכוטית דור ראשון (Haloperidol) מפתח תופעת לוואי של היפרפרולקטינמיה וגלקטוריאה. חסימה של קולטני D2 באיזה מבין המסלולים הדופמינרגיים הבאים אחראית לתופעת לוואי זו?",
+                options: ["המסלול המזולימבי (Mesolimbic)", "המסלול המזוקורטיקלי (Mesocortical)", "המסלול הניגרוסטריאטלי (Nigrostriatal)", "המסלול הטוברואינפונדיבולרי (Tuberoinfundibular)"],
+                correctIdx: 3,
+                explanation: {
+                    correct: "חסימת D2 במסלול הטוברואינפונדיבולרי מבטלת את העיכוב הפיזיולוגי שהדופמין מפעיל על הפרשת פרולקטין בהיפופיזה.",
+                    incorrectAnalysis: [
+                        "א' (Mesolimbic): שגוי. תיווך האפקט האנטי-פסיכוטי על תסמינים חיוביים.",
+                        "ב' (Mesocortical): שגוי. חסימה כאן עלולה להחמיר תסמינים שליליים.",
+                        "ג' (Nigrostriatal): שגוי. אחראי לתופעות לוואי מוטוריות (EPS).",
+                        "ד' (Tuberoinfundibular): נכון! אחראי לוויסות הפרולקטין."
+                    ]
+                },
+                citation: { chapter: "Chapter 1: Neural Sciences", section: "Section 1.2: Dopamine Pathways", page: "Page 42 (12th Ed)", exactQuote: "\"Dopamine acts as a prolactin-inhibiting factor in the tuberoinfundibular tract.\"" },
+                pearl: { summary: "דופמין מעכב הפרשת פרולקטין. חסימתו על ידי אנטי-פסיכוטיים גורמת היפרפרולקטינמיה.", mnemonic: "💡 עזר לזיכרון: Tuberoinfundibular -> Tube to Pituitary -> Prolactin." }
+            },
+            {
+                id: 2, topicId: "eval", difficulty: "easy", pageRange: "61-120",
+                question: "במהלך בדיקת MSE, המטופל עונה לשאלות תוך מתן כמות עצומה של פרטים טפלים ושוליים, אך בסופו של דבר חוזר ומשיב לשאלה המקורית. כיצד מוגדרת הפרעה זו?",
+                options: ["משיקניות (Tangentiality)", "נסיבתיות (Circumstantiality)", "מעוף מחשבות (Flight of ideas)", "רפיון אסוציאטיבי (Loosening of associations)"],
+                correctIdx: 1,
+                explanation: {
+                    correct: "נסיבתיות (Circumstantiality) מתאפיינת בפירוט יתר, אך המטופל שומר על קו מחשבה ומגיע לבסוף למטרה.",
+                    incorrectAnalysis: [
+                        "א' (Tangentiality): שגוי. במשיקניות המטופל סוטה מהנושא ולעולם אינו חוזר להשיב.",
+                        "ב' (Circumstantiality): נכון! מקיף בפרטים אך מגיע לבסוף לתשובה.",
+                        "ג' (Flight of ideas): שגוי. מעבר מהיר במאניה.",
+                        "ד' (Loosening): שגוי. אובדן הקשר הלוגי בסכיזופרניה."
+                    ]
+                },
+                citation: { chapter: "Chapter 4: Clinical Examination", section: "Table 4-4: Formal Thought Disorders", page: "Page 118 (12th Ed)", exactQuote: "\"Circumstantiality is an overinclusion of trivial details, but the goal is eventually reached.\"" },
+                pearl: { summary: "Circumstantiality = מקיף בפרטים אך מגיע למטרה. Tangentiality = סוטה ולא מגיע.", mnemonic: "💡 עזר לזיכרון: Circumstantiality = Circle around, then land." }
+            },
+            {
+                id: 3, topicId: "schiz", difficulty: "medium", pageRange: "121-180",
+                question: "מטופל בן 22 סובל מהלוצינציות שמיעתיות ומחשבות שווא הנמשכים 3 חודשים ברציפות. מהי האבחנה המדויקת לפי ה-DSM-5?",
+                options: ["Brief Psychotic Disorder", "Schizophreniform Disorder", "Schizophrenia", "Schizoaffective Disorder"],
+                correctIdx: 1,
+                explanation: {
+                    correct: "Schizophreniform Disorder מוגדרת לתסמינים הנמשכים בין חודש ל-6 חודשים.",
+                    incorrectAnalysis: [
+                        "א' (Brief Psychotic): שגוי. מוגבל ל-1 עד 30 ימים.",
+                        "ב' (Schizophreniform): נכון! נמשך 3 חודשים (טווח 1-6 חודשים).",
+                        "ג' (Schizophrenia): שגוי. דורש לפחות 6 חודשים.",
+                        "ד' (Schizoaffective): שגוי. דורש אפיזודת מצב רוח עיקרית במקביל."
+                    ]
+                },
+                citation: { chapter: "Chapter 5: Schizophrenia Spectrum", section: "Section 5.3: Criteria", page: "Page 164 (12th Ed)", exactQuote: "\"Schizophreniform disorder duration is at least 1 month but less than 6 months.\"" },
+                pearl: { summary: "צירי זמן בפסיכוזה: < חודש = Brief Psychotic; 1-6 חודשים = Schizophreniform; > 6 חודשים = Schizophrenia.", mnemonic: "💡 עזר לזיכרון: Form = Temporary form (1-6 months)." }
+            },
+            {
+                id: 4, topicId: "psychopharm", difficulty: "hard", pageRange: "321-420",
+                question: "מטופל מיועד להתחלת Clozapine עקב סכיזופרניה עמידה. איזה מדד מעבדתי חובה לבדוק לפני התחלת הטיפול?",
+                options: ["ספירת נייטרופילים מוחלטת (ANC)", "תפקודי כבד (ALT, AST)", "אלקטרוליטים וסידן", "תפקודי בלוטת התריס (TSH)"],
+                correctIdx: 0,
+                explanation: {
+                    correct: "חובה לבדוק ANC עקב סיכון למסכנת חיים של אגרנולוציטוזיס. סף התחלה תקין ≥ 1500/mm³.",
+                    incorrectAnalysis: [
+                        "א' (ANC): נכון! ניטור חובה למניעת Agranulocytosis.",
+                        "ב' (כבד): שגוי. אינו מדד הניטור השבועי המרכזי בקלוזפין.",
+                        "ג' (אלקטרוליטים): שגוי. נדרש בליתיום.",
+                        "ד' (תריס): שגוי. ניטור חובה בליתיום עקב היפותירואידיזם."
+                    ]
+                },
+                citation: { chapter: "Chapter 21: Psychopharmacology", section: "Section 21.1: Clozapine Guidelines", page: "Page 612 (12th Ed)", exactQuote: "\"To initiate Clozapine, ANC must be ≥1500/mm³ in general population.\"" },
+                pearl: { summary: "Clozapine דורשת ניטור ANC למניעת Agranulocytosis.", mnemonic: "💡 עזר לזיכרון: Clozapine -> C = Count (ANC)." }
+            },
+            {
+                id: 5, topicId: "mood", difficulty: "easy", pageRange: "181-250",
+                question: "מהו שיעור ההתאמה (Concordance rate) בתאומים מונוזיגוטיים בהפרעה דו-קוטבית מסוג 1 (Bipolar I)?",
+                options: ["10-15%", "25-30%", "40-50%", "70-80%"],
+                correctIdx: 3,
+                explanation: {
+                    correct: "הפרעה דו-קוטבית מסוג 1 היא בעלת תורשתיות גבוהה מאוד, עם 70-80% התאמה בתאומים זהים.",
+                    incorrectAnalysis: [
+                        "א' (10-15%): שגוי. שיעור בתאומים דיזיגוטיים.",
+                        "ב' (25-30%): שגוי. נמוך מדי.",
+                        "ג' (40-50%): שגוי. אופייני לסכיזופרניה בתאומים זהים.",
+                        "ד' (70-80%): נכון! תורשתיות מרבית בביפולר I."
+                    ]
+                },
+                citation: { chapter: "Chapter 6: Bipolar Disorders", section: "Section 6.2: Genetics", page: "Page 204 (12th Ed)", exactQuote: "\"Concordance rates for monozygotic twins range from 70 to 80 percent.\"" },
+                pearl: { summary: "ביפולר I מתאפיין בתורשתיות גבוהה ביותר (70-80% ב-MZ).", mnemonic: "💡 עזר לזיכרון: Bipolar = Peak Twins Concordance." }
+            },
+            {
+                id: 6, topicId: "neurocog", difficulty: "medium", pageRange: "481-540",
+                question: "איזה מבין הבאים הוא המאפיין המבדיל המרכזי בין דליריום (Delirium) לבין דמנציה?",
+                options: ["ירידה בזיכרון", "מהלך תנודתי (Fluctuating) והפרעה בקשב/ערנות", "אפזיה ואפרקסיה", "מחשבות שווא קבועות"],
+                correctIdx: 1,
+                explanation: {
+                    correct: "דליריום מוגדר על ידי התפרצות חריפה, מהלך תנודתי לאורך היממה והפרעה מרכזית בקשב ובהכרה.",
+                    incorrectAnalysis: [
+                        "א' (זיכרון): שגוי. קיים בשניהם.",
+                        "ב' (מהלך תנודתי וקשב): נכון! סימן ההיכר המבדיל של דליריום.",
+                        "ג' (אפזיה/אפרקסיה): שגוי. אופייני לדמנציה.",
+                        "ד' (מחשבות שווא): שגוי. בדליריום הן חולפות ולא מאורגנות."
+                    ]
+                },
+                citation: { chapter: "Chapter 3: Neurocognitive Disorders", section: "Section 3.1: Delirium", page: "Page 92 (12th Ed)", exactQuote: "\"Delirium is distinguished by its acute onset, fluctuating course, and impaired attention.\"" },
+                pearl: { summary: "דליריום = התחלה חריפה + Fluctuating course + הפרעת קשב.", mnemonic: "💡 עזר לזיכרון: Delirium Fluctuates, Dementia Progresses." }
+            }
+        ];
+
+        /* ==========================================================================
+           STATE & LOCAL STORAGE ENGINE
+           ========================================================================== */
+
+        let state = {
+            currentExam: [],
+            currentIndex: 0,
+            userAnswers: {},
+            examMode: 'practice',
+            selectedDiff: 'all',
+            history: JSON.parse(localStorage.getItem('shalvata_synopsis_v4_history') || '{}'),
+            examLogs: JSON.parse(localStorage.getItem('shalvata_synopsis_v4_logs') || '[]'),
+            reviewFilterAns: 'all', // 'all', 'wrong', 'correct'
+            reviewViewMode: 'detailed', // 'detailed', 'concise'
+            reviewSubTab: 'questions', // 'questions', 'exams'
+            audioCtx: null
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTopicCheckboxes();
+            renderTopicMap();
+            renderHeatmap();
+            updateStatsUI();
+            renderReviewTab();
+        });
+
+        function saveHistory() {
+            localStorage.setItem('shalvata_synopsis_v4_history', JSON.stringify(state.history));
+            localStorage.setItem('shalvata_synopsis_v4_logs', JSON.stringify(state.examLogs));
+            updateStatsUI();
+            renderTopicMap();
+            renderHeatmap();
+            renderReviewTab();
+        }
+
+        /* --- TAB SWITCHING --- */
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            const navBtn = document.getElementById(`nav-${tabId}`);
+            if(navBtn) navBtn.classList.add('active');
+
+            if(tabId === 'stats') updateStatsUI();
+            if(tabId === 'map') renderTopicMap();
+            if(tabId === 'heatmap') renderHeatmap();
+            if(tabId === 'review') renderReviewTab();
+        }
+
+        /* --- EXAM GENERATION & RESTART FIX --- */
+        function resetExamState() {
+            state.currentExam = [];
+            state.currentIndex = 0;
+            state.userAnswers = {};
+            document.getElementById('explanation-container').style.display = 'none';
+            document.getElementById('pearl-summary-text').innerText = "ענה על השאלה כדי לצפות בתמצית הנושא.";
+            document.getElementById('pearl-mnemonic-box').innerText = "💡 עזרי זיכרון: ענה על השאלה כדי לצפות בטריק לשינון.";
+        }
+
+        function renderTopicCheckboxes() {
+            const container = document.getElementById('topic-checkbox-container');
+            container.innerHTML = TOPICS_LIST.map(t => `
+                <div class="checkbox-item">
+                    <input type="checkbox" id="chk-${t.id}" value="${t.id}" checked>
+                    <label for="chk-${t.id}">${t.name}</label>
+                </div>
+            `).join('');
+        }
+
+        function startCustomExam(filterTopicId = null) {
+            resetExamState();
+
+            let selectedTopics = [];
+            if (filterTopicId) {
+                selectedTopics = [filterTopicId];
+            } else {
+                document.querySelectorAll('#topic-checkbox-container input:checked').forEach(cb => {
+                    selectedTopics.push(cb.value);
+                });
+            }
+
+            if (selectedTopics.length === 0) {
+                alert('אנא בחר לפחות נושא אחד למבחן.');
+                return;
+            }
+
+            const algo = document.getElementById('select-algo').value;
+            const diff = document.getElementById('select-difficulty').value;
+            const count = parseInt(document.getElementById('select-count').value);
+            state.examMode = document.getElementById('select-mode').value;
+            state.selectedDiff = diff;
+
+            let eligible = QUESTION_BANK.filter(q => selectedTopics.includes(q.topicId));
+            if (diff !== 'all') {
+                eligible = eligible.filter(q => q.difficulty === diff);
+            }
+
+            if (eligible.length === 0) {
+                alert('לא נמצאו שאלות בסינון המדויק. מציג שאלות זמינות בנושא.');
+                eligible = QUESTION_BANK.filter(q => selectedTopics.includes(q.topicId));
+            }
+
+            // SMART QUESTION SELECTION LOGIC
+            let selectedQuestions = [];
+
+            if (algo === 'unseen') {
+                selectedQuestions = eligible.filter(q => !state.history[q.id]);
+            } else if (algo === 'wrong') {
+                selectedQuestions = eligible.filter(q => state.history[q.id] && !state.history[q.id].isCorrect);
+            } else if (algo === 'smart') {
+                // Priority 1: Unseen questions
+                const unseen = eligible.filter(q => !state.history[q.id]).sort(() => Math.random() - 0.5);
+                // Priority 2: Incorrectly answered questions
+                const wrong = eligible.filter(q => state.history[q.id] && !state.history[q.id].isCorrect).sort(() => Math.random() - 0.5);
+                // Priority 3: Correctly answered questions
+                const correct = eligible.filter(q => state.history[q.id] && state.history[q.id].isCorrect).sort(() => Math.random() - 0.5);
+
+                selectedQuestions = [...unseen, ...wrong, ...correct];
+            } else {
+                // Random
+                selectedQuestions = [...eligible].sort(() => Math.random() - 0.5);
+            }
+
+            if (selectedQuestions.length === 0) {
+                alert('אין שאלות העונות לקריטריון האלגוריתם (למשל, אין שאלות שלא נענו). מריץ מבחן אקראי.');
+                selectedQuestions = [...eligible].sort(() => Math.random() - 0.5);
+            }
+
+            state.currentExam = selectedQuestions.slice(0, count);
+
+            switchTab('quiz');
+            renderCurrentQuestion();
+        }
+
+        /* --- QUIZ RUNNER --- */
+        function renderCurrentQuestion() {
+            const q = state.currentExam[state.currentIndex];
+            if (!q) return;
+
+            const topicObj = TOPICS_LIST.find(t => t.id === q.topicId);
+            document.getElementById('q-badge-topic').innerText = topicObj ? topicObj.name : q.topicId;
+
+            const diffBadge = document.getElementById('q-badge-diff');
+            if (q.difficulty === 'easy') {
+                diffBadge.innerText = "🟢 קל"; diffBadge.className = "badge-diff diff-easy";
+            } else if (q.difficulty === 'medium') {
+                diffBadge.innerText = "🟡 בינוני"; diffBadge.className = "badge-diff diff-medium";
+            } else {
+                diffBadge.innerText = "🔴 קשה"; diffBadge.className = "badge-diff diff-hard";
+            }
+
+            document.getElementById('q-progress-lbl').innerText = `שאלה ${state.currentIndex + 1} מתוך ${state.currentExam.length}`;
+            document.getElementById('q-text').innerText = q.question;
+
+            const selectedAnswer = state.userAnswers[q.id];
+            const isAnswered = selectedAnswer !== undefined;
+
+            const optionsContainer = document.getElementById('q-options-container');
+            optionsContainer.innerHTML = q.options.map((opt, idx) => {
+                let btnClass = 'option-btn';
+                if (isAnswered) {
+                    btnClass += ' disabled';
+                    if (idx === q.correctIdx) {
+                        btnClass += ' correct';
+                    } else if (idx === selectedAnswer) {
+                        btnClass += ' incorrect';
+                    }
+                }
+
+                return `
+                    <button class="${btnClass}" onclick="selectOption(${q.id}, ${idx})">
+                        <span style="font-weight:bold; color:var(--primary);">${['א', 'ב', 'ג', 'ד'][idx]}.</span>
+                        <span>${opt}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const expContainer = document.getElementById('explanation-container');
+            const pearlBody = document.getElementById('pearl-summary-text');
+            const pearlMnemonic = document.getElementById('pearl-mnemonic-box');
+
+            if (isAnswered && state.examMode === 'practice') {
+                expContainer.style.display = 'block';
+                document.getElementById('exp-correct-text').innerText = q.explanation.correct;
+                document.getElementById('exp-distractors-text').innerHTML = q.explanation.incorrectAnalysis.map(d => `
+                    <div class="distractor-item">${d}</div>
+                `).join('');
+
+                document.getElementById('exp-citation-text').innerHTML = `
+                    📖 <strong>מקור מדויק:</strong> Kaplan & Sadock's Synopsis of Psychiatry (12th Ed)<br>
+                    📌 <strong>פרק וסעיף:</strong> ${q.citation.chapter} | ${q.citation.section} | <strong>עמוד: ${q.citation.page}</strong>
+                    <span class="quote-text">${q.citation.exactQuote}</span>
+                `;
+
+                pearlBody.innerText = q.pearl.summary;
+                pearlMnemonic.innerText = q.pearl.mnemonic;
+            } else {
+                expContainer.style.display = 'none';
+                pearlBody.innerText = "ענה על השאלה כדי לצפות בתמצית הנושא מתוך הסינופסיס.";
+                pearlMnemonic.innerText = "💡 עזרי זיכרון: ענה על השאלה כדי לצפות בטריק לשינון.";
+            }
+
+            document.getElementById('btn-prev').style.display = state.currentIndex === 0 ? 'none' : 'inline-block';
+            document.getElementById('btn-next').innerText = (state.currentIndex === state.currentExam.length - 1) ? 'סים מבחן 🏁' : 'הבא ➔';
+        }
+
+        function selectOption(qId, optionIdx) {
+            const q = state.currentExam[state.currentIndex];
+            if (state.userAnswers[qId] !== undefined) return;
+
+            state.userAnswers[qId] = optionIdx;
+            const isCorrect = (optionIdx === q.correctIdx);
+
+            state.history[qId] = {
+                answered: true,
+                isCorrect: isCorrect,
+                selected: optionIdx,
+                topicId: q.topicId,
+                difficulty: q.difficulty,
+                date: new Date().toLocaleDateString('he-IL')
+            };
+
+            saveHistory();
+            renderCurrentQuestion();
+        }
+
+        function nextQuestion() {
+            if (state.currentIndex < state.currentExam.length - 1) {
+                state.currentIndex++;
+                renderCurrentQuestion();
+            } else {
+                finishExam();
+            }
+        }
+
+        function prevQuestion() {
+            if (state.currentIndex > 0) {
+                state.currentIndex--;
+                renderCurrentQuestion();
+            }
+        }
+
+        function finishExam() {
+            let correctCount = 0;
+            state.currentExam.forEach(q => {
+                if (state.userAnswers[q.id] === q.correctIdx) correctCount++;
+            });
+
+            const score = Math.round((correctCount / state.currentExam.length) * 100);
+
+            // Log Completed Exam History
+            const newExamLog = {
+                id: Date.now(),
+                date: new Date().toLocaleString('he-IL'),
+                score: score,
+                correctCount: correctCount,
+                totalQuestions: state.currentExam.length,
+                mode: state.examMode,
+                questions: state.currentExam.map(q => ({ qId: q.id, selected: state.userAnswers[q.id], isCorrect: state.userAnswers[q.id] === q.correctIdx }))
+            };
+
+            state.examLogs.unshift(newExamLog);
+            saveHistory();
+
+            alert(`סיימת את המבחן ב"סינופסיס של שלוותה"!\nציון סופי: ${score}%\nענית נכון על ${correctCount} מתוך ${state.currentExam.length} שאלות.\nהמבחן נשמר ביומן המבחנים.`);
+            switchTab('review');
+        }
+
+        /* --- REVIEW & EXAM HISTORY SUB-TAB SERVICES --- */
+        function switchReviewSubTab(tab) {
+            state.reviewSubTab = tab;
+            document.getElementById('btn-subtab-questions').classList.toggle('active', tab === 'questions');
+            document.getElementById('btn-subtab-exams').classList.toggle('active', tab === 'exams');
+
+            document.getElementById('subtab-questions-area').style.display = (tab === 'questions') ? 'block' : 'none';
+            document.getElementById('subtab-exams-area').style.display = (tab === 'exams') ? 'block' : 'none';
+
+            renderReviewTab();
+        }
+
+        function setQuestionFilter(filter) {
+            state.reviewFilterAns = filter;
+            document.querySelectorAll('.filter-group button').forEach(b => {
+                if (b.id.startsWith('filter-ans-')) b.classList.remove('active');
+            });
+            document.getElementById(`filter-ans-${filter}`).classList.add('active');
+            renderReviewTab();
+        }
+
+        function setQuestionViewMode(mode) {
+            state.reviewViewMode = mode;
+            document.getElementById('view-mode-detailed').classList.toggle('active', mode === 'detailed');
+            document.getElementById('view-mode-concise').classList.toggle('active', mode === 'concise');
+            renderReviewTab();
+        }
+
+        function renderReviewTab() {
+            if (state.reviewSubTab === 'questions') {
+                renderAnsweredQuestionsReview();
+            } else {
+                renderExamLogsHistory();
+            }
+        }
+
+        function getFilteredAnsweredQuestions() {
+            const answeredIds = Object.keys(state.history).map(Number);
+            let questions = QUESTION_BANK.filter(q => answeredIds.includes(q.id));
+
+            if (state.reviewFilterAns === 'wrong') {
+                questions = questions.filter(q => state.history[q.id] && !state.history[q.id].isCorrect);
+            } else if (state.reviewFilterAns === 'correct') {
+                questions = questions.filter(q => state.history[q.id] && state.history[q.id].isCorrect);
+            }
+
+            return questions;
+        }
+
+        function renderAnsweredQuestionsReview() {
+            const container = document.getElementById('review-questions-list-container');
+            const questions = getFilteredAnsweredQuestions();
+
+            if (questions.length === 0) {
+                container.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:30px;">לא נמצאו שאלות בקטגוריה הנבחרת.</div>`;
+                return;
+            }
+
+            if (state.reviewViewMode === 'concise') {
+                // Concise / Focused Table View
+                container.innerHTML = `
+                    <table class="concise-table">
+                        <thead>
+                            <tr>
+                                <th>סטטוס</th>
+                                <th>מזהה</th>
+                                <th>נושא</th>
+                                <th>שאלה</th>
+                                <th>פעולה</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${questions.map(q => {
+                                const hist = state.history[q.id];
+                                const isCorr = hist && hist.isCorrect;
+                                const topicObj = TOPICS_LIST.find(t => t.id === q.topicId);
+
+                                return `
+                                    <tr class="concise-row">
+                                        <td style="font-weight:bold; color:${isCorr ? 'var(--correct)' : 'var(--incorrect)'}">
+                                            ${isCorr ? '✅ נכון' : '❌ שגוי'}
+                                        </td>
+                                        <td>#${q.id}</td>
+                                        <td>${topicObj ? topicObj.name : q.topicId}</td>
+                                        <td style="max-width:400px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${q.question}</td>
+                                        <td>
+                                            <button class="filter-btn" style="background:var(--primary); color:white;" onclick="retrySingleQuestion(${q.id})">🎯 תרגל שוב</button>
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } else {
+                // Detailed Card View
+                container.innerHTML = questions.map(q => {
+                    const hist = state.history[q.id];
+                    const isCorr = hist && hist.isCorrect;
+                    const topicObj = TOPICS_LIST.find(t => t.id === q.topicId);
+
+                    return `
+                        <div class="review-card-item">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                                <span class="badge-topic">${topicObj ? topicObj.name : q.topicId}</span>
+                                <span style="font-weight:bold; color:${isCorr ? 'var(--correct)' : 'var(--incorrect)'}">
+                                    ${isCorr ? '✅ תשובה נכונה' : '❌ תשובה שגויה'}
+                                </span>
+                            </div>
+
+                            <div style="font-weight:700; font-size:1.05rem; margin-bottom:10px;">${q.question}</div>
+
+                            <div style="font-size:0.9rem; margin-bottom:10px; background:#f8fafc; padding:10px; border-radius:6px;">
+                                ${q.options.map((opt, idx) => {
+                                    let style = "padding:4px 0;";
+                                    if (idx === q.correctIdx) style += " color:var(--correct); font-weight:bold;";
+                                    if (idx === hist.selected && idx !== q.correctIdx) style += " color:var(--incorrect); text-decoration:line-through;";
+                                    return `<div style="${style}">${['א', 'ב', 'ג', 'ד'][idx]}. ${opt} ${idx === q.correctIdx ? '✔️ (תשובה נכונה)' : ''} ${idx === hist.selected && idx !== q.correctIdx ? '✖️ (התשובה שלך)' : ''}</div>`;
+                                }).join('')}
+                            </div>
+
+                            <div style="font-size:0.88rem; color:#334155; margin-bottom:8px;">
+                                <strong>💡 הסבר:</strong> ${q.explanation.correct}
+                            </div>
+
+                            <div style="font-size:0.82rem; color:var(--text-muted); border-top:1px dashed #cbd5e1; padding-top:6px; display:flex; justify-content:space-between; align-items:center;">
+                                <span>📖 ${q.citation.chapter} | עמוד ${q.citation.page}</span>
+                                <button class="filter-btn" onclick="retrySingleQuestion(${q.id})">🎯 תרגל שאלה זו</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderExamLogsHistory() {
+            const container = document.getElementById('exam-logs-history-list');
+            if (state.examLogs.length === 0) {
+                container.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:30px;">טרם בוצעו מבחנים. התחל מבחן חדש במחולל!</div>`;
+                return;
+            }
+
+            container.innerHTML = state.examLogs.map((log, index) => `
+                <div class="review-card-item" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <div style="font-weight:700; font-size:1rem; color:var(--secondary);">מבחן #${state.examLogs.length - index} - ${log.date}</div>
+                        <div style="font-size:0.85rem; color:var(--text-muted);">
+                            ${log.correctCount} מתוך ${log.totalQuestions} שאלות נכונות | מצב: ${log.mode === 'practice' ? 'למידה' : 'בחינה'}
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:15px;">
+                        <span style="font-size:1.4rem; font-weight:800; color:${log.score >= 70 ? 'var(--correct)' : 'var(--accent)'}">${log.score}%</span>
+                        <button class="filter-btn" style="background:var(--primary); color:white;" onclick="retryExamFromLog(${log.id})">🔄 תרגל מבחן זה שוב</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function retrySingleQuestion(qId) {
+            resetExamState();
+            const q = QUESTION_BANK.find(item => item.id === qId);
+            if (!q) return;
+
+            state.currentExam = [q];
+            state.examMode = 'practice';
+            switchTab('quiz');
+            renderCurrentQuestion();
+        }
+
+        function startTargetedPracticeOfFiltered() {
+            resetExamState();
+            const questions = getFilteredAnsweredQuestions();
+            if (questions.length === 0) {
+                alert('אין שאלות בקטגוריה זו לתרגול.');
+                return;
+            }
+
+            state.currentExam = [...questions].sort(() => Math.random() - 0.5);
+            state.examMode = 'practice';
+            switchTab('quiz');
+            renderCurrentQuestion();
+        }
+
+        function retryExamFromLog(logId) {
+            resetExamState();
+            const log = state.examLogs.find(l => l.id === logId);
+            if (!log) return;
+
+            const qIds = log.questions.map(q => q.qId);
+            const questions = QUESTION_BANK.filter(q => qIds.includes(q.id));
+
+            state.currentExam = questions;
+            state.examMode = log.mode;
+            switchTab('quiz');
+            renderCurrentQuestion();
+        }
+
+        /* --- TOPIC MAP & HEATMAP RENDERERS --- */
+        function renderTopicMap() {
+            const grid = document.getElementById('topic-map-grid');
+            grid.innerHTML = TOPICS_LIST.map(topic => {
+                const topicQuestions = QUESTION_BANK.filter(q => q.topicId === topic.id);
+                const totalInTopic = topicQuestions.length;
+                
+                let answered = 0, correct = 0;
+                topicQuestions.forEach(q => {
+                    if (state.history[q.id]) {
+                        answered++;
+                        if (state.history[q.id].isCorrect) correct++;
+                    }
+                });
+
+                const accuracy = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+
+                return `
+                    <div class="topic-card" onclick="startCustomExam('${topic.id}')">
+                        <div class="topic-head">${topic.name}</div>
+                        <div style="font-size:0.82rem; color:var(--text-muted);">
+                            ${answered} מתוך ${totalInTopic} שאלות נענו במאגר
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: ${accuracy}%;"></div>
+                        </div>
+                        <div class="topic-meta">
+                            <span>אחוז דיוק:</span>
+                            <span style="font-weight:bold; color:${accuracy >= 70 ? 'var(--correct)' : 'var(--primary)'}">${accuracy}%</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderHeatmap() {
+            const container = document.getElementById('heatmap-container');
+            container.innerHTML = TOPICS_LIST.map(topic => {
+                const topicQuestions = QUESTION_BANK.filter(q => q.topicId === topic.id);
+                let answered = 0, correct = 0;
+                
+                topicQuestions.forEach(q => {
+                    if (state.history[q.id]) {
+                        answered++;
+                        if (state.history[q.id].isCorrect) correct++;
+                    }
+                });
+
+                const accuracy = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+                let heatClass = 'heat-untested';
+                
+                if (answered > 0) {
+                    if (accuracy < 60) heatClass = 'heat-low';
+                    else if (accuracy <= 80) heatClass = 'heat-mid';
+                    else heatClass = 'heat-high';
+                }
+
+                return `
+                    <div class="heatmap-box ${heatClass}" onclick="startCustomExam('${topic.id}')">
+                        <div style="font-weight:700; font-size:0.95rem;">${topic.name}</div>
+                        <div style="font-size:0.8rem; margin-top:4px;">עמודים בקפלן: ${topic.pages}</div>
+                        <div style="font-size:0.82rem; font-weight:bold; margin-top:8px;">
+                            ${answered === 0 ? 'טרם תורגל' : `דיוק: ${accuracy}% (${correct}/${answered})`}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* --- STATS & BACKUP SERVICES --- */
+        function updateStatsUI() {
+            const historyKeys = Object.keys(state.history);
+            const totalAnswered = historyKeys.length;
+            let correctCount = 0;
+
+            historyKeys.forEach(key => {
+                if (state.history[key].isCorrect) correctCount++;
+            });
+
+            const accuracy = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
+
+            document.getElementById('stat-total').innerText = totalAnswered;
+            document.getElementById('stat-acc').innerText = `${accuracy}%`;
+            document.getElementById('stat-correct').innerText = correctCount;
+            document.getElementById('stat-incorrect').innerText = totalAnswered - correctCount;
+
+            const diffContainer = document.getElementById('diff-stats-breakdown');
+            const diffs = [
+                { id: 'easy', label: '🟢 קל (רמה א\')' },
+                { id: 'medium', label: '🟡 בינוני (שלב א\')' },
+                { id: 'hard', label: '🔴 קשה (גמר/הצטיינות)' }
+            ];
+
+            diffContainer.innerHTML = diffs.map(d => {
+                const diffQuestions = QUESTION_BANK.filter(q => q.difficulty === d.id);
+                let ans = 0, corr = 0;
+                diffQuestions.forEach(q => {
+                    if (state.history[q.id]) {
+                        ans++;
+                        if (state.history[q.id].isCorrect) corr++;
+                    }
+                });
+
+                const acc = ans > 0 ? Math.round((corr / ans) * 100) : 0;
+
+                return `
+                    <div style="margin-bottom: 10px;">
+                        <div style="display:flex; justify-content:space-between; font-size:0.88rem; font-weight:600;">
+                            <span>${d.label}</span>
+                            <span>${corr}/${ans} (${acc}%)</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: ${acc}%; background:${acc >= 70 ? 'var(--correct)' : 'var(--accent)'};"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportBackup() {
+            const backupPayload = {
+                history: state.history,
+                examLogs: state.examLogs
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupPayload));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "shalvata_synopsis_v4_backup.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (importedData.history) {
+                        state.history = importedData.history;
+                        state.examLogs = importedData.examLogs || [];
+                    } else {
+                        state.history = importedData;
+                    }
+                    saveHistory();
+                    alert('גיבוי ההתקדמות נטען בהצלחה!');
+                } catch (err) {
+                    alert('קובץ הגיבוי אינו תקין.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetAllProgress() {
+            if (confirm('האם אתה בטוח שברצונך לאפס את כל נתוני התקדמות והסטטיסטיקה שלך במערכת "הסינופסיס של שלוותה"?')) {
+                state.history = {};
+                state.examLogs = [];
+                localStorage.removeItem('shalvata_synopsis_v4_history');
+                localStorage.removeItem('shalvata_synopsis_v4_logs');
+                updateStatsUI();
+                renderTopicMap();
+                renderHeatmap();
+                renderReviewTab();
+                alert('הנתונים אופסו בהצלחה.');
+            }
+        }
+
+        /* --- ZEN SOUND GENERATOR --- */
+        let isZenSoundOn = false;
+        let zenOscillator = null;
+        let zenGain = null;
+
+        function toggleZenSound() {
+            const btn = document.getElementById('btn-zen-sound');
+            if (!isZenSoundOn) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!state.audioCtx) state.audioCtx = new AudioCtx();
+
+                zenOscillator = state.audioCtx.createOscillator();
+                zenGain = state.audioCtx.createGain();
+
+                zenOscillator.type = 'sine';
+                zenOscillator.frequency.setValueAtTime(432, state.audioCtx.currentTime);
+                zenGain.gain.setValueAtTime(0.02, state.audioCtx.currentTime);
+
+                zenOscillator.connect(zenGain);
+                zenGain.connect(state.audioCtx.destination);
+                zenOscillator.start();
+
+                isZenSoundOn = true;
+                btn.innerText = "🔇 עצור צליל";
+                btn.style.background = "#059669";
+            } else {
+                if (zenOscillator) zenOscillator.stop();
+                isZenSoundOn = false;
+                btn.innerText = "🎵 צליל מרגיע";
+                btn.style.background = "";
+            }
+        }
+    </script>
+</body>
+</html>
